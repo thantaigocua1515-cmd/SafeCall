@@ -1,0 +1,237 @@
+{
+  "entities": {
+    "UserProtectionProfile": {
+      "title": "UserProtectionProfile",
+      "description": "Private user protection preferences and alert configuration.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this profile."
+        },
+        "autoBlockCalls": {
+          "type": "boolean",
+          "description": "Whether high-risk incoming calls are automatically rejected."
+        },
+        "smsScanEnabled": {
+          "type": "boolean",
+          "description": "Whether incoming SMS content is scanned in real time."
+        },
+        "communityAlertsEnabled": {
+          "type": "boolean",
+          "description": "Whether instant push notifications fire for newly synced high-risk community reports."
+        },
+        "blockThreshold": {
+          "type": "integer",
+          "description": "Minimum community report count required to auto-block a caller."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "autoBlockCalls",
+        "smsScanEnabled",
+        "communityAlertsEnabled",
+        "blockThreshold",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CommunityScamReport": {
+      "title": "CommunityScamReport",
+      "description": "Shared community blacklist entry for a reported suspicious or scam phone number.",
+      "type": "object",
+      "properties": {
+        "reporterId": {
+          "type": "string",
+          "description": "Firebase UID of the user who created this report."
+        },
+        "normalizedPhone": {
+          "type": "string",
+          "description": "Normalized E.164 or canonical phone number string used for lookup."
+        },
+        "displayPhone": {
+          "type": "string",
+          "description": "Formatted phone number displayed in UI."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "IMPERSONATION",
+            "BANK_OTP",
+            "PRIZE_SCAM",
+            "JOB_SCAM",
+            "LOAN_SHARK",
+            "SPAM_CALL",
+            "PHISHING_SMS",
+            "OTHER"
+          ],
+          "description": "Categorized scam tactic."
+        },
+        "riskLevel": {
+          "type": "string",
+          "enum": [
+            "SUSPICIOUS",
+            "DANGER"
+          ],
+          "description": "Community severity rating."
+        },
+        "description": {
+          "type": "string",
+          "description": "Short community report summary describing the scam behavior."
+        },
+        "sampleMessage": {
+          "type": "string",
+          "description": "Optional excerpt of a suspicious SMS received from this number."
+        },
+        "reportCount": {
+          "type": "integer",
+          "description": "Total number of community confirmations for this phone number."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": [
+            "community"
+          ],
+          "description": "Shared community directory marker enforced by security rules."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of initial report (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest confirmation or edit (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "reporterId",
+        "normalizedPhone",
+        "displayPhone",
+        "category",
+        "riskLevel",
+        "description",
+        "reportCount",
+        "visibility",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AlertHistoryEvent": {
+      "title": "AlertHistoryEvent",
+      "description": "Private user history log of blocked calls, alerted calls, or flagged SMS messages.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase UID of the event owner."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Normalized or display phone number associated with the alert."
+        },
+        "eventType": {
+          "type": "string",
+          "enum": [
+            "CALL_BLOCKED",
+            "CALL_ALERT",
+            "SMS_ALERT"
+          ],
+          "description": "Channel and enforcement outcome of the detected threat."
+        },
+        "riskLevel": {
+          "type": "string",
+          "enum": [
+            "SAFE",
+            "SUSPICIOUS",
+            "DANGER"
+          ],
+          "description": "Assessed risk severity."
+        },
+        "riskScore": {
+          "type": "integer",
+          "description": "Numerical risk score from 0 to 100."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "IMPERSONATION",
+            "BANK_OTP",
+            "PRIZE_SCAM",
+            "JOB_SCAM",
+            "LOAN_SHARK",
+            "SPAM_CALL",
+            "PHISHING_SMS",
+            "OTHER"
+          ],
+          "description": "Detected threat category."
+        },
+        "reasonSummary": {
+          "type": "string",
+          "description": "Human-readable explanation of why the call or SMS was flagged."
+        },
+        "messageSnippet": {
+          "type": "string",
+          "description": "Optional truncated SMS body for SMS alerts."
+        },
+        "acknowledged": {
+          "type": "boolean",
+          "description": "Whether the user has reviewed the alert."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when event was recorded (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest status change (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "phoneNumber",
+        "eventType",
+        "riskLevel",
+        "riskScore",
+        "category",
+        "reasonSummary",
+        "acknowledged",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProtectionProfile"
+      },
+      "description": "Stores each authenticated user's protection settings."
+    },
+    "/users/{userId}/alert_history/{eventId}": {
+      "schema": {
+        "$ref": "#/entities/AlertHistoryEvent"
+      },
+      "description": "Stores each user's private history of blocked calls and scam alerts."
+    },
+    "/community_reports/{reportId}": {
+      "schema": {
+        "$ref": "#/entities/CommunityScamReport"
+      },
+      "description": "Shared real-time community scam blacklist directory."
+    }
+  }
+}

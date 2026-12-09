@@ -1,0 +1,77 @@
+<resources>
+    <string name="app_name">Khiên Số</string>
+    <string name="app_tagline">Lá chắn chống lừa đảo thời gian thực cho cuộc gọi &amp; tin nhắn</string>
+
+    <!-- Navigation -->
+    <string name="nav_shield">Bảo vệ</string>
+    <string name="nav_history">Lịch sử</string>
+    <string name="nav_report">Báo cáo</string>
+    <string name="nav_settings">Cài đặt</string>
+
+    <!-- Auth -->
+    <string name="auth_title">Khiên Số</string>
+    <string name="auth_subtitle">Cảnh báo lừa đảo tức thì, đồng bộ danh sách đen từ cộng đồng và bảo vệ cuộc gọi, tin nhắn 24/7.</string>
+    <string name="auth_sign_in_google">Đăng nhập bằng Google</string>
+    <string name="auth_feature_realtime">Quét danh sách đen &amp; tin nhắn lừa đảo theo thời gian thực</string>
+    <string name="auth_feature_community">Tự động đồng bộ dữ liệu báo cáo từ cộng đồng</string>
+    <string name="auth_feature_history">Lưu trữ lịch sử cuộc gọi bị chặn và cảnh báo an toàn</string>
+    <string name="auth_error_missing_client_id">Thiếu cấu hình Google Sign-In (default_web_client_id).</string>
+    <string name="auth_error_generic">Không thể đăng nhập. Vui lòng thử lại.</string>
+
+    <!-- Protection Dashboard -->
+    <string name="shield_status_active">Đang bảo vệ thời gian thực</string>
+    <string name="shield_status_setup_needed">Cần cấp quyền để chặn tự động</string>
+    <string name="shield_sync_live">Đồng bộ cộng đồng trực tiếp</string>
+    <string name="shield_quick_scan_title">Quét nhanh thời gian thực</string>
+    <string name="shield_tab_device">Quét máy</string>
+    <string name="shield_tab_phone">Số ĐT</string>
+    <string name="shield_tab_sms">SMS</string>
+    <string name="shield_device_scan_action">Quét tự động cuộc gọi &amp; SMS</string>
+    <string name="shield_device_grant_action">Cấp quyền điện thoại, cuộc gọi &amp; SMS</string>
+    <string name="shield_device_permission_desc">Cấp quyền đọc nhật ký cuộc gọi, trạng thái điện thoại và hộp thư SMS để Khiên Số tự động quét và phân loại cuộc gọi, tin nhắn lừa đảo ngay trên máy.</string>
+    <string name="shield_phone_hint">Nhập số điện thoại (VD: 0912 345 678)</string>
+    <string name="shield_sms_sender_hint">Số người gửi (không bắt buộc)</string>
+    <string name="shield_sms_body_hint">Dán nội dung tin nhắn cần kiểm tra lừa đảo...</string>
+    <string name="shield_scan_action">Quét ngay</string>
+    <string name="shield_enable_call_screening">Bật lọc cuộc gọi mặc định</string>
+    <string name="shield_enable_permissions">Cấp quyền SMS &amp; Thông báo</string>
+
+    <!-- Report Screen -->
+    <string name="report_title">Báo cáo số nghi ngờ</string>
+    <string name="report_subtitle">Đóng góp vào danh sách đen cộng đồng để cảnh báo tức thì cho mọi người.</string>
+    <string name="report_phone_label">Số điện thoại nghi ngờ</string>
+    <string name="report_category_label">Hình thức lừa đảo</string>
+    <string name="report_risk_label">Mức độ nguy hiểm</string>
+    <string name="report_description_label">Mô tả ngắn hành vi</string>
+    <string name="report_description_hint">VD: Giả danh công an yêu cầu chuyển khoản xác minh...</string>
+    <string name="report_sample_sms_label">Nội dung tin nhắn mẫu (tùy chọn)</string>
+    <string name="report_submit_action">Gửi báo cáo cộng đồng</string>
+    <string name="report_community_feed_title">Danh sách đen cộng đồng mới nhất</string>
+    <string name="report_confirm_action">Xác nhận (+1)</string>
+
+    <!-- History Screen -->
+    <string name="history_title">Lịch sử chặn &amp; cảnh báo</string>
+    <string name="history_filter_all">Tất cả</string>
+    <string name="history_filter_blocked">Đã chặn</string>
+    <string name="history_filter_call_alert">Cảnh báo gọi</string>
+    <string name="history_filter_sms">Cảnh báo SMS</string>
+    <string name="history_empty_title">Chưa có sự cố nào được ghi nhận</string>
+    <string name="history_empty_subtitle">Mọi cuộc gọi bị chặn, số lạ nguy hiểm và tin nhắn lừa đảo sẽ tự động hiển thị tại đây.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Thiết lập lá chắn</string>
+    <string name="settings_auto_block_title">Tự động chặn cuộc gọi nguy hiểm</string>
+    <string name="settings_auto_block_desc">Tự động từ chối cuộc gọi từ số có mức độ nguy hiểm cao trong danh sách đen.</string>
+    <string name="settings_sms_scan_title">Quét tin nhắn SMS đến</string>
+    <string name="settings_sms_scan_desc">Phân tích liên kết độc hại, giả mạo ngân hàng và cảnh báo đẩy tức thì.</string>
+    <string name="settings_community_alerts_title">Thông báo cập nhật cộng đồng</string>
+    <string name="settings_community_alerts_desc">Nhận thông báo ngay khi cộng đồng báo cáo số lừa đảo nguy hiểm mới.</string>
+    <string name="settings_threshold_title">Ngưỡng tự động chặn</string>
+    <string name="settings_sign_out">Đăng xuất</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_scam_name">Cảnh báo lừa đảo khẩn cấp</string>
+    <string name="notif_channel_scam_desc">Thông báo đẩy ngay lập tức khi phát hiện cuộc gọi hoặc tin nhắn lừa đảo.</string>
+    <string name="notif_channel_community_name">Cập nhật danh sách đen cộng đồng</string>
+    <string name="notif_channel_community_desc">Thông báo khi cơ sở dữ liệu cộng đồng ghi nhận số lừa đảo mới.</string>
+</resources>

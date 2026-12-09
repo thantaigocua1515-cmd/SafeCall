@@ -1,0 +1,218 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny all paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HARDENED PRIMITIVES ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidCategory(category) {
+      return category is string && category in [
+        'IMPERSONATION',
+        'BANK_OTP',
+        'PRIZE_SCAM',
+        'JOB_SCAM',
+        'LOAN_SHARK',
+        'SPAM_CALL',
+        'PHISHING_SMS',
+        'OTHER'
+      ];
+    }
+
+    function isValidCommunityRisk(riskLevel) {
+      return riskLevel is string && riskLevel in ['SUSPICIOUS', 'DANGER'];
+    }
+
+    function isValidAlertRisk(riskLevel) {
+      return riskLevel is string && riskLevel in ['SAFE', 'SUSPICIOUS', 'DANGER'];
+    }
+
+    function isValidEventType(eventType) {
+      return eventType is string && eventType in ['CALL_BLOCKED', 'CALL_ALERT', 'SMS_ALERT'];
+    }
+
+    // --- VALIDATION BLUEPRINTS (ANTI-UPDATE-GAP) ---
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.autoBlockCalls is bool &&
+             data.smsScanEnabled is bool &&
+             data.communityAlertsEnabled is bool &&
+             data.blockThreshold is int && data.blockThreshold >= 1 && data.blockThreshold <= 50 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCommunityReport(data) {
+      return data.reporterId is string && data.reporterId.size() >= 1 && data.reporterId.size() <= 128 &&
+             data.normalizedPhone is string && data.normalizedPhone.size() >= 6 && data.normalizedPhone.size() <= 20 &&
+             data.displayPhone is string && data.displayPhone.size() >= 6 && data.displayPhone.size() <= 28 &&
+             isValidCategory(data.category) &&
+             isValidCommunityRisk(data.riskLevel) &&
+             data.description is string && data.description.size() >= 1 && data.description.size() <= 500 &&
+             (!('sampleMessage' in data) || data.sampleMessage == null || (data.sampleMessage is string && data.sampleMessage.size() <= 500)) &&
+             data.reportCount is int && data.reportCount >= 1 && data.reportCount <= 100000 &&
+             data.visibility == 'community' &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAlertEvent(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.phoneNumber is string && data.phoneNumber.size() >= 3 && data.phoneNumber.size() <= 28 &&
+             isValidEventType(data.eventType) &&
+             isValidAlertRisk(data.riskLevel) &&
+             data.riskScore is int && data.riskScore >= 0 && data.riskScore <= 100 &&
+             isValidCategory(data.category) &&
+             data.reasonSummary is string && data.reasonSummary.size() >= 1 && data.reasonSummary.size() <= 500 &&
+             (!('messageSnippet' in data) || data.messageSnippet == null || (data.messageSnippet is string && data.messageSnippet.size() <= 500)) &&
+             data.acknowledged is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- 1. USER PROTECTION PROFILE ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'autoBlockCalls', 'smsScanEnabled',
+                         'communityAlertsEnabled', 'blockThreshold',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'autoBlockCalls', 'smsScanEnabled',
+                         'communityAlertsEnabled', 'blockThreshold',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'autoBlockCalls', 'smsScanEnabled',
+                         'communityAlertsEnabled', 'blockThreshold', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // --- 2. PRIVATE ALERT & BLOCKED CALL HISTORY ---
+      match /alert_history/{eventId} {
+        allow get: if isOwner(userId) && isValidId(eventId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(eventId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'phoneNumber', 'eventType', 'riskLevel',
+                           'riskScore', 'category', 'reasonSummary',
+                           'acknowledged', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'phoneNumber', 'eventType', 'riskLevel',
+                           'riskScore', 'category', 'reasonSummary',
+                           'messageSnippet', 'acknowledged', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidAlertEvent(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(eventId) &&
+                         isValidAlertEvent(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'acknowledged', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(eventId);
+      }
+    }
+
+    // --- 3. SHARED COMMUNITY SCAM BLACKLIST ---
+    match /community_reports/{reportId} {
+      allow get: if isSignedIn() && isValidId(reportId) && existing().visibility == 'community';
+      allow list: if isSignedIn() && existing().visibility == 'community';
+
+      allow create: if isSignedIn() &&
+                       isValidId(reportId) &&
+                       incoming().reporterId == request.auth.uid &&
+                       incoming().reportCount == 1 &&
+                       incoming().keys().hasAll([
+                         'reporterId', 'normalizedPhone', 'displayPhone',
+                         'category', 'riskLevel', 'description',
+                         'reportCount', 'visibility', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'reporterId', 'normalizedPhone', 'displayPhone',
+                         'category', 'riskLevel', 'description',
+                         'sampleMessage', 'reportCount', 'visibility',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidCommunityReport(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(reportId) &&
+                       isValidCommunityReport(incoming()) &&
+                       incoming().reporterId == existing().reporterId &&
+                       incoming().normalizedPhone == existing().normalizedPhone &&
+                       incoming().visibility == existing().visibility &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Tier 1: Original reporter edits report details or increments count
+                         (
+                           existing().reporterId == request.auth.uid &&
+                           incoming().reportCount >= existing().reportCount &&
+                           incoming().reportCount <= existing().reportCount + 1 &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'displayPhone', 'category', 'riskLevel', 'description',
+                             'sampleMessage', 'reportCount', 'updatedAt'
+                           ])
+                         ) ||
+                         // Tier 2: Any signed-in community member confirms/upvotes (+1) this scam number
+                         (
+                           incoming().reportCount == existing().reportCount + 1 &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'reportCount', 'riskLevel', 'updatedAt'
+                           ]) &&
+                           (
+                             incoming().riskLevel == existing().riskLevel ||
+                             incoming().riskLevel == 'DANGER'
+                           )
+                         )
+                       );
+
+      allow delete: if isSignedIn() &&
+                       isValidId(reportId) &&
+                       existing().reporterId == request.auth.uid;
+    }
+  }
+}

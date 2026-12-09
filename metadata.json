@@ -1,0 +1,6 @@
+{
+  "name": "Khiên Số",
+  "description": "Ứng dụng cảnh báo lừa đảo theo thời gian thực qua cuộc gọi và tin nhắn SMS, đồng bộ danh sách đen cộng đồng và lưu lịch sử chặn.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
